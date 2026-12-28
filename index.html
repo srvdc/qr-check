@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка фискального чека</title>
+<link rel="icon" href="receipt.ico" sizes="any">
+    <link rel="apple-touch-icon" href="receipt.ico">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: #fff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 22px;
+            margin-top: 0;
+            color: #1a1a1a;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            resize: vertical;
+            background: #fafafa;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            background: #fff;
+        }
+        button {
+            margin-top: 12px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        button.secondary {
+            background: #6c757d;
+        }
+        button.secondary:hover {
+            background: #565e64;
+        }
+        button.small {
+            padding: 8px 14px;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        .result {
+            margin-top: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+        }
+        .result h2 {
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: #222;
+        }
+        .row {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #eaeaea;
+        }
+        .row:last-child {
+            border-bottom: none;
+        }
+        .label-col {
+            font-weight: 600;
+            width: 160px;
+            flex-shrink: 0;
+            color: #555;
+        }
+        .value {
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .link-box {
+            margin-top: 16px;
+            padding: 12px;
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            border-radius: 6px;
+            word-break: break-all;
+        }
+        .link-box a {
+            color: #0056b3;
+            text-decoration: none;
+        }
+        .link-box a:hover {
+            text-decoration: underline;
+        }
+        .error {
+            color: #d32f2f;
+            background: #fdecea;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 16px;
+            border-left: 4px solid #d32f2f;
+        }
+        .note {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+        }
+        .receipt-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px;
+            margin: 10px 0;
+            background: #f4f8ff;
+            border: 1px solid #d6e4ff;
+            border-radius: 10px;
+        }
+        .receipt-text {
+            font-size: 15px;
+            line-height: 1.4;
+            word-break: break-word;
+            cursor: pointer;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+        .receipt-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .receipt-actions button {
+            margin-top: 0;
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 14px;
+            font-size: 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .receipt-actions .btn-send-receipt {
+            background: #ff6b35;
+            color: #fff;
+        }
+        .receipt-actions .btn-send-receipt:hover {
+            background: #e55a2a;
+        }
+        .receipt-actions svg {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 24px 0;
+        }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* Планшет и десктоп: кнопки компактнее, можно в один ряд без растягивания */
+        @media (min-width: 600px) {
+            .receipt-actions {
+                justify-content: flex-start;
+            }
+            .receipt-actions button {
+                flex: 0 0 auto;
+                min-width: 0;
+            }
+        }
+
+        /* Очень узкие экраны */
+        @media (max-width: 360px) {
+            body { padding: 10px; }
+            .container { padding: 16px; }
+            .receipt-item { padding: 12px; }
+            .receipt-actions button {
+                min-width: 0;
+                padding: 9px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔍 Проверка фискального чека</h1>
+    <p style="color:#555; margin-top:0;">Вставьте строку из QR-кода чека и нажмите «Найти».</p>
+
+    <label for="qrInput">Данные QR-кода:</label>
+    <textarea id="qrInput" rows="3" placeholder="Вставьте сюда данные из QR-кода чека..."></textarea>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="parseBtn">Найти</button>
+        <button id="clearBtn" class="secondary">Очистить</button>
+    </div>
+
+    <div id="output"></div>
+
+    <div class="divider"></div>
+
+    <div id="receiptsBlock">
+        <div class="receipt-item">
+            <span class="receipt-text" id="receipt1">Кассовый чек — ₽ от «ИП Роздухов Максим Евгеньевич»</span>
+            <div class="receipt-actions">
+                <button class="btn-send-receipt" data-send="receipt1">
+                    <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+                    Отправить
+                </button>
+            </div>
+        </div>
+        <div class="receipt-item">
+            <span class="receipt-text" id="receipt2">Кассовый чек — ₽ от «ООО «Компания Макси»</span>
+            <div class="receipt-actions">
+                <button class="btn-send-receipt" data-send="receipt2">
+                    <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+                    Отправить
+                </button>
+            </div>
+        </div>
+        <div class="receipt-item">
+            <span class="receipt-text" id="receipt3">Кассовый чек — ₽ от «ООО «Макси Регион»</span>
+            <div class="receipt-actions">
+                <button class="btn-send-receipt" data-send="receipt3">
+                    <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+                    Отправить
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">Скопировано!</div>
+
+<script>
+    (function() {
+        'use strict';
+
+
+        const input = document.getElementById('qrInput');
+        const output = document.getElementById('output');
+        const parseBtn = document.getElementById('parseBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        const receipt1 = document.getElementById('receipt1');
+        const receipt2 = document.getElementById('receipt2');
+        const receipt3 = document.getElementById('receipt3');
+
+        const toast = document.getElementById('toast');
+
+
+        let toastTimer = null;
+        function showToast(msg) {
+            toast.textContent = msg || 'Скопировано!';
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+        }
+
+
+        const typeMap = {
+            '1': 'Приход (продажа)',
+            '2': 'Возврат прихода',
+            '3': 'Расход',
+            '4': 'Возврат расхода',
+            '5': 'Приход (покупка)',
+            '6': 'Возврат прихода (покупка)',
+            '7': 'Чек коррекции (приход)',
+            '8': 'Чек коррекции (возврат прихода)',
+            '9': 'Чек коррекции (расход)',
+            '10': 'Чек коррекции (возврат расхода)'
+        };
+
+
+        function formatDateTime(t) {
+            if (!t || t.length < 13) return t || '—';
+            const year = t.substring(0, 4);
+            const month = t.substring(4, 6);
+            const day = t.substring(6, 8);
+            let hour, minute;
+            if (t[8] === 'T' || t[8] === 't') {
+                hour = t.substring(9, 11);
+                minute = t.substring(11, 13);
+            } else {
+                hour = t.substring(8, 10);
+                minute = t.substring(10, 12);
+            }
+            return `${day}.${month}.${year} ${hour}:${minute}`;
+        }
+
+        function parseQR(str) {
+            const params = {};
+            const parts = str.split('&');
+            for (let part of parts) {
+                part = part.trim();
+                if (!part) continue;
+                const eqIndex = part.indexOf('=');
+                if (eqIndex === -1) continue;
+                const key = part.substring(0, eqIndex).trim();
+                const value = part.substring(eqIndex + 1).trim();
+                if (key) params[key] = value;
+            }
+            return params;
+        }
+
+
+        function formatSum(s) {
+            if (!s) return '—';
+            const num = parseFloat(s.replace(',', '.'));
+            if (isNaN(num)) return s;
+            return num.toLocaleString('ru-RU', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+
+        function updateReceipts(sumRaw) {
+            const sumFormatted = formatSum(sumRaw);
+            receipt1.textContent = `Кассовый чек ${sumFormatted} ₽ от «ИП Роздухов Максим Евгеньевич»`;
+            receipt2.textContent = `Кассовый чек ${sumFormatted} ₽ от «ООО «Компания Макси»`;
+            receipt3.textContent = `Кассовый чек ${sumFormatted} ₽ от «ООО «Макси Регион»`;
+        }
+
+        function render() {
+            const raw = input.value.trim();
+
+            if (!raw) {
+                output.innerHTML = '<div class="error">Введите данные QR-кода.</div>';
+                updateReceipts('');
+                return;
+            }
+
+            const params = parseQR(raw);
+
+            if (!params.fn && !params.i && !params.fp) {
+                output.innerHTML = '<div class="error">Не удалось распознать поля. Убедитесь, что строка содержит fn=, i=, fp= и разделители &amp;.</div>';
+                updateReceipts('');
+                return;
+            }
+
+            const t = params.t || '';
+            const s = params.s || '';
+            const fn = params.fn || '';
+            const i = params.i || '';
+            const fp = params.fp || '';
+            const n = params.n || '';
+
+            const dateFormatted = formatDateTime(t);
+
+            let typeText = typeMap[n] || 'Неизвестный тип (' + n + ')';
+            if (!n) typeText = '—';
+
+            let linkUrl = '';
+            if (fn && i && fp) {
+                linkUrl = `https://check.ofd.ru/rec/${fn}/${i}/${fp}`;
+            }
+
+            let html = '<div class="result">';
+            html += '<h2>📋 Данные чека</h2>';
+            html += `<div class="row"><span class="label-col">Дата и время:</span><span class="value">${dateFormatted} <span style="color:#888;font-size:12px;">(оригинал: ${t})</span></span></div>`;
+            html += `<div class="row"><span class="label-col">Сумма чека:</span><span class="value">${s ? formatSum(s) + ' ₽' : '—'}</span></div>`;
+            html += `<div class="row"><span class="label-col">ФН (накопитель):</span><span class="value">${fn || '—'}</span></div>`;
+            html += `<div class="row"><span class="label-col">ФД (документ):</span><span class="value">${i || '—'}</span></div>`;
+            html += `<div class="row"><span class="label-col">ФП (признак):</span><span class="value">${fp || '—'}</span></div>`;
+            html += `<div class="row"><span class="label-col">Тип операции:</span><span class="value">${typeText}</span></div>`;
+            html += '</div>';
+
+            if (linkUrl) {
+                html += `<div class="link-box">
+                    <strong>🔗 Ссылка для сохранения чека:</strong><br>
+                    <a href="${linkUrl}" target="_blank" rel="noopener">${linkUrl}</a>
+                    <div class="note">Ссылка сформирована автоматически. Если сайт check.ofd.ru не открывает чек, скопируйте данные вручную.</div>
+                </div>`;
+            } else {
+                html += `<div class="error">Недостаточно данных для формирования ссылки (нужны fn, i, fp).</div>`;
+            }
+
+            output.innerHTML = html;
+
+            updateReceipts(s);
+        }
+
+
+        function clearAll() {
+            input.value = '';
+            output.innerHTML = '';
+            updateReceipts('');
+            input.focus();
+        }
+
+        // ==== Отправка письма через почтовый клиент (общая функция) ====
+        function buildMailto(subject, body) {
+            const encodedSubject = encodeURIComponent(subject);
+            const encodedBody = encodeURIComponent(body);
+            return `mailto:?subject=${encodedSubject}&body=${encodedBody}`;
+        }
+
+        // ==== Отправка письма по конкретному чеку (тема = текст чека) ====
+        function sendReceiptEmail(receiptEl) {
+            const subject = receiptEl.textContent.trim();
+            if (!subject) {
+                alert('Сначала введите данные QR-кода и нажмите «Найти».');
+                return;
+            }
+
+            const raw = input.value.trim();
+            const params = raw ? parseQR(raw) : {};
+
+            const t = params.t || '';
+            const s = params.s || '';
+            const fn = params.fn || '';
+            const i = params.i || '';
+            const fp = params.fp || '';
+            const n = params.n || '';
+
+            const dateFormatted = formatDateTime(t);
+            const typeText = n ? (typeMap[n] || 'Неизвестный тип (' + n + ')') : '—';
+            const sumFormatted = s ? formatSum(s) + ' ₽' : '—';
+
+            let linkUrl = '';
+            if (fn && i && fp) {
+                linkUrl = `https://check.ofd.ru/rec/${fn}/${i}/${fp}`;
+            }
+
+            const bodyLines = [
+                'Данные фискального чека:',
+                '',
+                `Дата и время: ${dateFormatted}`,
+                `Сумма чека: ${sumFormatted}`,
+                `ФН (накопитель): ${fn || '—'}`,
+                `ФД (документ): ${i || '—'}`,
+                `ФП (признак): ${fp || '—'}`,
+                `Тип операции: ${typeText}`,
+                '',
+                linkUrl ? `Ссылка для сохранения чека:\n${linkUrl}` : 'Ссылка для сохранения чека: не сформирована (недостаточно данных).'
+            ];
+
+            const body = bodyLines.join('\n');
+
+            window.location.href = buildMailto(subject, body);
+        }
+
+        parseBtn.addEventListener('click', render);
+        clearBtn.addEventListener('click', clearAll);
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                render();
+            }
+        });
+
+        document.querySelectorAll('[data-send]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = document.getElementById(btn.dataset.send);
+                if (target) sendReceiptEmail(target);
+            });
+        });
+
+        updateReceipts('');
+    })();
+</script>
+</body>
+</html>
