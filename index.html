@@ -232,6 +232,161 @@
                 font-size: 13px;
             }
         }
+
+        /* ================= ВЫДВИЖНАЯ ПАНЕЛЬ ИНСТРУКЦИИ ================= */
+
+        /* Плавающая кнопка «Инструкция» */
+        .help-fab {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 900;
+            margin: 0;
+            padding: 12px 18px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            background: #007bff;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0,123,255,0.35);
+            transition: background 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .help-fab:hover { background: #0056b3; }
+        .help-fab:active { transform: translateY(1px); }
+
+        /* Затемнение */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s, visibility 0.25s;
+            z-index: 950;
+        }
+        .drawer-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Сама панель */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 420px;
+            max-width: 92vw;
+            background: #fff;
+            box-shadow: -6px 0 24px rgba(0,0,0,0.18);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 960;
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer.open { transform: translateX(0); }
+
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            background: #f9f9f9;
+            flex-shrink: 0;
+        }
+        .drawer-header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #1a1a1a;
+        }
+        .drawer-close {
+            margin: 0;
+            padding: 6px 12px;
+            font-size: 20px;
+            line-height: 1;
+            color: #333;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .drawer-close:hover { background: #e4e6eb; }
+        .drawer-close:active { transform: none; }
+
+        .drawer-body {
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 15px;
+            line-height: 1.55;
+            color: #1a1a1a;
+            flex: 1;
+        }
+        .drawer-body h3 {
+            font-size: 16px;
+            margin: 18px 0 8px;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .drawer-body h3:first-child { margin-top: 0; }
+        .drawer-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 6px;
+            border-radius: 6px;
+            background: #007bff;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .drawer-body ol, .drawer-body ul {
+            margin: 8px 0;
+            padding-left: 22px;
+        }
+        .drawer-body li { margin-bottom: 8px; }
+        .drawer-body pre {
+            background: #fafafa;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin: 8px 0;
+        }
+        .drawer-body a {
+            color: #0056b3;
+            text-decoration: none;
+        }
+        .drawer-body a:hover { text-decoration: underline; }
+        .drawer-body hr {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+            margin: 18px 0;
+        }
+
+        /* На маленьких экранах панель на всю ширину */
+        @media (max-width: 480px) {
+            .drawer { width: 100%; max-width: 100%; }
+            .help-fab {
+                right: 14px;
+                bottom: 14px;
+                padding: 10px 14px;
+                font-size: 14px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -283,6 +438,52 @@
 </div>
 
 <div id="toast" class="toast">Скопировано!</div>
+
+<!-- ================= КНОПКА И ВЫДВИЖНАЯ ПАНЕЛЬ ИНСТРУКЦИИ ================= -->
+
+<button class="help-fab" id="helpFab" type="button" aria-haspopup="dialog" aria-controls="helpDrawer">
+    📖 Инструкция
+</button>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<aside class="drawer" id="helpDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+        <h2 id="drawerTitle">Инструкция</h2>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="drawer-body">
+
+        <h3><span class="drawer-badge">1</span> Способ 1 — Сохранение чека</h3>
+        <ol>
+            <li>Отсканируйте QR-код с чека (камерой телефона или сканером QR-кодов).</li>
+            <li>Скопируйте данные — строка будет иметь вид:
+                <pre>t=20260101T0800&amp;s=00.00&amp;fn=000000000000000&amp;i=00000&amp;fp=000000000&amp;n=1</pre>
+            </li>
+            <li>Вставьте строку в поле «Данные QR-кода» и нажмите кнопку «Найти».</li>
+            <li>Перейдите по ссылке «🔗 Ссылка для сохранения чека».</li>
+            <li>Сохраните чек по кнопке на сайте.</li>
+        </ol>
+
+        <hr>
+
+        <h3><span class="drawer-badge">2</span> Способ 2 — Отправка чека по почте</h3>
+        <ol>
+            <li>Вставьте данные QR-кода и нажмите «Найти».</li>
+            <li>Сумма автоматически подставится в три карточки:
+                <ul>
+                    <li>Кассовый чек — ₽ от «ИП Роздухов Максим Евгеньевич»</li>
+                    <li>Кассовый чек — ₽ от «ООО «Компания Макси»</li>
+                    <li>Кассовый чек — ₽ от «ООО «Макси Регион»</li>
+                </ul>
+            </li>
+            <li>Нажмите оранжевую кнопку «Отправить» у нужной карточки.
+                Откроется почтовый клиент с готовым письмом.</li>
+            <li>Отправьте письмо с ссылкой на чек.</li>
+        </ol>
+
+    </div>
+</aside>
 
 <script>
     (function() {
@@ -441,6 +642,27 @@
             input.focus();
         }
 
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Скопировано!');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Скопировано!');
+                } catch (err) {
+                    showToast('Не удалось скопировать');
+                }
+                document.body.removeChild(ta);
+            }
+        }
+
         // ==== Отправка письма через почтовый клиент (общая функция) ====
         function buildMailto(subject, body) {
             const encodedSubject = encodeURIComponent(subject);
@@ -503,6 +725,10 @@
             }
         });
 
+        [receipt1, receipt2, receipt3].forEach(el => {
+            el.addEventListener('click', () => copyText(el.textContent));
+        });
+
         document.querySelectorAll('[data-send]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const target = document.getElementById(btn.dataset.send);
@@ -511,6 +737,36 @@
         });
 
         updateReceipts('');
+
+        // ================= ВЫДВИЖНАЯ ПАНЕЛЬ ИНСТРУКЦИИ =================
+        const helpFab = document.getElementById('helpFab');
+        const drawer = document.getElementById('helpDrawer');
+        const overlay = document.getElementById('drawerOverlay');
+        const drawerClose = document.getElementById('drawerClose');
+
+        function openDrawer() {
+            drawer.classList.add('open');
+            overlay.classList.add('open');
+            helpFab.setAttribute('aria-expanded', 'true');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDrawer() {
+            drawer.classList.remove('open');
+            overlay.classList.remove('open');
+            helpFab.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        helpFab.addEventListener('click', openDrawer);
+        drawerClose.addEventListener('click', closeDrawer);
+        overlay.addEventListener('click', closeDrawer);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && drawer.classList.contains('open')) {
+                closeDrawer();
+            }
+        });
     })();
 </script>
 </body>
